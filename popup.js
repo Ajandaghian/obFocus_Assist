@@ -7,29 +7,20 @@ const DEFAULT_PREFS = {
 
 const ABOUT_URLS = {
   github: "https://github.com/Ajandaghian/JobFocus_Assist",
-  star: "https://github.com/Ajandaghian/JobFocus_Assist/stargazers",
+  star: "https://chromewebstore.google.com/detail/ddodakldineojpmhcogciagonhpbfloh?utm_source=item-share-cb",
   feedback: "https://github.com/Ajandaghian/JobFocus_Assist/issues/new",
 };
 
 const COLOR_PRESETS = [
   { value: "#2563eb", label: "Blue" },
-  { value: "#0ea5e9", label: "Sky" },
-  { value: "#14b8a6", label: "Teal" },
-  { value: "#22c55e", label: "Green" },
-  { value: "#84cc16", label: "Lime" },
-  { value: "#f59e0b", label: "Amber" },
-  { value: "#f97316", label: "Orange" },
-  { value: "#ef4444", label: "Red" },
-  { value: "#f43f5e", label: "Rose" },
-  { value: "#ec4899", label: "Fuchsia" },
-  { value: "#8b5cf6", label: "Violet" },
-  { value: "#6366f1", label: "Indigo" },
-  { value: "#06b6d4", label: "Cyan" },
-  { value: "#10b981", label: "Emerald" },
-  { value: "#a855f7", label: "Purple" },
-  { value: "#d97706", label: "Gold" },
-  { value: "#64748b", label: "Slate" },
-  { value: "#94a3b8", label: "Gray" },
+  { value: "#0891b2", label: "Cyan" },
+  { value: "#0f766e", label: "Teal" },
+  { value: "#16a34a", label: "Green" },
+  { value: "#d97706", label: "Amber" },
+  { value: "#ea580c", label: "Orange" },
+  { value: "#dc2626", label: "Red" },
+  { value: "#db2777", label: "Pink" },
+  { value: "#7c3aed", label: "Violet" },
 ];
 
 const ICONS = {
@@ -176,6 +167,21 @@ function normalizeColor(value) {
   return COLOR_PRESETS.some((color) => color.value === candidate) ? candidate : fallback;
 }
 
+function getUsedColors(excludeRuleId = null) {
+  const used = new Set();
+  for (const rule of state.keywordRules) {
+    if (excludeRuleId && rule.id === excludeRuleId) continue;
+    used.add(normalizeColor(rule.color));
+  }
+  return used;
+}
+
+function pickNextColor(excludeRuleId = null) {
+  const used = getUsedColors(excludeRuleId);
+  const next = COLOR_PRESETS.find((color) => !used.has(color.value));
+  return next?.value || COLOR_PRESETS[0].value;
+}
+
 function normalizeTime(value, fallback = 0) {
   const candidate = Number(value);
   return Number.isFinite(candidate) && candidate > 0 ? Math.floor(candidate) : fallback;
@@ -280,9 +286,11 @@ function renderColorPalette() {
 function renderEditor() {
   const editor = state.editor;
   const isOpen = Boolean(editor);
+  const inline = Boolean(editor?.id);
 
   elements.editor.hidden = !isOpen;
-  elements.addRuleButton.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  elements.editor.classList.toggle("keyword-editor--inline", inline);
+  elements.addRuleButton.setAttribute("aria-expanded", isOpen && !inline ? "true" : "false");
   elements.addRuleButton.querySelector("span:last-child").textContent = "Add rule";
 
   if (!isOpen) {
@@ -312,6 +320,13 @@ function renderKeywordRules() {
     .map((rule) => {
       const keywords = rule.keywords.join(", ");
       const editing = state.editor?.id === rule.id;
+      if (editing) {
+        return `
+          <article class="keyword-rule keyword-rule--editing" data-rule-id="${rule.id}">
+            <div class="keyword-rule__editing-shell"></div>
+          </article>
+        `;
+      }
       return `
         <article class="keyword-rule${editing ? " is-editing" : ""}" data-rule-id="${rule.id}">
           <span class="keyword-rule__swatch" style="background:${rule.color}"></span>
@@ -333,6 +348,18 @@ function renderKeywordRules() {
     .join("");
 
   installIcons();
+  if (state.editor?.id) {
+    const editingSlot = elements.keywordList.querySelector(
+      `[data-rule-id="${state.editor.id}"] .keyword-rule__editing-shell`,
+    );
+    if (editingSlot) {
+      editingSlot.replaceWith(elements.editor);
+    } else {
+      elements.keywordEmpty.before(elements.editor);
+    }
+  } else {
+    elements.keywordEmpty.before(elements.editor);
+  }
   renderEditor();
 }
 
@@ -402,7 +429,7 @@ function openAddEditor() {
   setEditor({
     id: null,
     keywordsText: "",
-    color: COLOR_PRESETS[0].value,
+    color: pickNextColor(),
     paletteOpen: false,
   });
   elements.keywordInput.focus();
