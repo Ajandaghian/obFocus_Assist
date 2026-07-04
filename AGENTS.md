@@ -10,7 +10,7 @@ Do not add job-data persistence, custom tracking, notes, CRM features, or applic
 
 LinkedIn is the source of truth. The extension should read visible page text/state and apply presentation changes only.
 
-## MVP Behavior
+## Behavior
 
 - Detect LinkedIn job result cards.
 - If a card contains `Viewed`, apply a muted/disabled style.
@@ -32,6 +32,18 @@ LinkedIn is the source of truth. The extension should read visible page text/sta
 ## Current Feature Guardrails
 
 Keyword highlighting in the opened JD is in scope. Keep it browser-local, grouped by keyword rule, and limited to visible page text. Advanced LinkedIn search links and AI assistance remain future scope.
+
+## Release And Maintenance Checks
+
+- Before any Chrome Web Store update, confirm the public privacy-policy URL is live and matches the repo copy.
+- Before any release, re-check popup links, store screenshots, and listing text for stale or placeholder content.
+- Before any release, verify the generated ZIP includes only the extension files that should ship.
+- If scope changes, update the privacy policy, README, and store assets together so they stay consistent.
+- Keep the product non-commercial unless the user explicitly changes that direction.
+
+## Future Feature Guardrails
+
+Advanced LinkedIn search links and AI assistance remain future scope. If added later, preserve the core privacy posture unless the user explicitly approves a new data model.
 
 ## Verification Checklist
 
