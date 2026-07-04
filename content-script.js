@@ -515,12 +515,13 @@
     span.className = CLASSES.highlight;
     span.dataset.jfaHighlight = "true";
     span.textContent = text;
-    span.style.backgroundColor = rgbaFromHex(color, 0.18);
-    span.style.boxShadow = `inset 0 0 0 1px ${rgbaFromHex(color, 0.45)}`;
-    span.style.borderRadius = "4px";
-    span.style.padding = "0 2px";
+    span.style.backgroundColor = rgbaFromHex(color, 0.3);
+    span.style.boxShadow = `inset 0 0 0 1px ${rgbaFromHex(color, 0.72)}, 0 0 0 1px ${rgbaFromHex(color, 0.12)}`;
+    span.style.borderRadius = "5px";
+    span.style.padding = "0 3px";
     span.style.margin = "0 -1px";
     span.style.fontWeight = "600";
+    span.style.color = "#111827";
     span.style.boxDecorationBreak = "clone";
     span.style.webkitBoxDecorationBreak = "clone";
     return span;
